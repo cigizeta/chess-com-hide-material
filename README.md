@@ -17,3 +17,6 @@ To see material again, disable the extension and reload the page.
 ## License
 
 AGPL-3.0-only, see `LICENSE`.
+
+The pawn in the icon is adapted from the cburnett chess set by Colin M.L. Burnett (GPLv2 or
+later), used here under GPLv3.

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  Development tool, not part of the extension: exports the PNG icons from the SVG.
+  The SVG comes from a file picker because Chrome does not let a page opened from disk
+  export an image it loaded by path.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Icon export</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  header { padding: 24px 32px; }
+  .row { display: flex; align-items: center; gap: 32px; padding: 32px; min-height: 160px; }
+  .light { background: #f1f3f4; color: #202124; }
+  .dark { background: #292a2d; color: #e8eaed; }
+  figure { margin: 0; text-align: center; }
+  figcaption { margin-top: 8px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <p>Save 16 and 32 from icon-small.svg, 48 and 128 from icon.svg.</p>
+  <label>Choose the SVG: <input type="file" id="file" accept=".svg"></label>
+  <p id="status">Then click each link to save its PNG.</p>
+</header>
+<div class="row light"></div>
+<div class="row dark"></div>
+<script>
+  const SIZES = [16, 32, 48, 128];
+  const rows = document.querySelectorAll(".row");
+  const status = document.getElementById("status");
+
+  function toPng(image, size) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    canvas.getContext("2d").drawImage(image, 0, 0, size, size);
+    return canvas.toDataURL("image/png");
+  }
+
+  function figure(png, size) {
+    const image = new Image(size, size);
+    image.src = png;
+    const link = document.createElement("a");
+    link.href = png;
+    link.download = link.textContent = `icon-${size}.png`;
+    const caption = document.createElement("figcaption");
+    caption.append(link);
+    const result = document.createElement("figure");
+    result.append(image, caption);
+    return result;
+  }
+
+  document.getElementById("file").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    rows.forEach((row) => row.replaceChildren());
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      for (const size of SIZES) {
+        const png = toPng(image, size);
+        rows.forEach((row) => row.append(figure(png, size)));
+      }
+      status.textContent = "Click each link to save its PNG.";
+    } catch (error) {
+      status.textContent = `Export failed: ${error.message}`;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  });
+</script>
+</body>
+</html>
